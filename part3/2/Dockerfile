@@ -3,7 +3,7 @@ FROM node
 
 # Préparer les dossiers pour l'app
 RUN mkdir /app && mkdir /app/src
-
+    
 # Définir le dossier de travail
 WORKDIR /app
 

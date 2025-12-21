@@ -2,6 +2,16 @@ stages:
   - lint
   - test
   - security-pre-scans
+  - publish
+  - security-post-scans
+
+# -----------------------
+# Variables globales
+# -----------------------
+variables:
+  IMAGE_NAME: backend
+  IMAGE_TAG_SHA: $CI_REGISTRY_IMAGE/$IMAGE_NAME:$CI_COMMIT_SHA
+  IMAGE_TAG_LATEST: $CI_REGISTRY_IMAGE/$IMAGE_NAME:latest
 
 # -----------------------
 # Lint Dockerfile
@@ -50,7 +60,7 @@ lint-code:
     - npx eslint -c TP2/maets-backend/API/eslint.config.cjs TP2/maets-backend/API --ext .js
   only:
     - main
-  
+
 # -----------------------
 # Tests unitaires
 # -----------------------
@@ -126,5 +136,49 @@ dependencies-scan:
     paths:
       - TP2/maets-backend/API/audit.json
     expire_in: 1 day
+  only:
+    - main
+
+# -----------------------
+# Build & Push image Docker (BuildKit)
+# -----------------------
+build-and-push-image:
+  stage: publish
+  image:
+    name: moby/buildkit:rootless
+    entrypoint: [""]
+  variables:
+    BUILDKITD_FLAGS: --oci-worker-no-process-sandbox
+  before_script:
+    - mkdir -p ~/.docker
+    - |
+      echo "{\"auths\":{\"$CI_REGISTRY\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" \
+      > ~/.docker/config.json
+  script:
+    - |
+      buildctl-daemonless.sh build \
+        --frontend dockerfile.v0 \
+        --local context=TP2/maets-backend/API \
+        --local dockerfile=TP2/maets-backend/API \
+        --opt filename=Dockerfile \
+        --output type=image,name=$IMAGE_TAG_SHA,push=true
+    - |
+      buildctl-daemonless.sh build \
+        --frontend dockerfile.v0 \
+        --local context=TP2/maets-backend/API \
+        --local dockerfile=TP2/maets-backend/API \
+        --opt filename=Dockerfile \
+        --output type=image,name=$IMAGE_TAG_LATEST,push=true
+  only:
+    - main
+
+# -----------------------
+# Scan sécurité image Docker
+# -----------------------
+image-static-analysis:
+  stage: security-post-scans
+  image: aquasec/trivy:latest
+  script:
+    - trivy image --exit-code 1 --severity HIGH,CRITICAL $IMAGE_TAG_SHA
   only:
     - main

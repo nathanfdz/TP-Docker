@@ -5,17 +5,17 @@ stages:
   - publish
   - security-post-scans
 
-# -----------------------
+
 # Variables globales
-# -----------------------
+
 variables:
   IMAGE_NAME: backend
   IMAGE_TAG_SHA: $CI_REGISTRY_IMAGE/$IMAGE_NAME:$CI_COMMIT_SHA
   IMAGE_TAG_LATEST: $CI_REGISTRY_IMAGE/$IMAGE_NAME:latest
 
-# -----------------------
+
 # Lint Dockerfile
-# -----------------------
+
 lint-dockerfile:
   stage: lint
   image: alpine:3.18
@@ -28,9 +28,9 @@ lint-dockerfile:
   only:
     - main
 
-# -----------------------
+
 # Lint YAML
-# -----------------------
+
 lint-yml:
   stage: lint
   image: python:3.12
@@ -44,9 +44,9 @@ lint-yml:
   only:
     - main
 
-# -----------------------
-# Lint Code (Node / JS)
-# -----------------------
+
+# Lint Code 
+
 lint-code:
   stage: lint
   image: node:20
@@ -61,9 +61,9 @@ lint-code:
   only:
     - main
 
-# -----------------------
+
 # Tests unitaires
-# -----------------------
+
 unit-tests:
   stage: test
   image: node:20
@@ -95,9 +95,9 @@ unit-tests:
   only:
     - main
 
-# -----------------------
+
 # Tests d'intégration
-# -----------------------
+
 integration-tests:
   stage: test
   image: node:20
@@ -129,9 +129,9 @@ integration-tests:
   only:
     - main
 
-# -----------------------
+
 # Analyse statique (SAST light)
-# -----------------------
+
 code-static-analysis:
   stage: security-pre-scans
   image: node:20
@@ -151,9 +151,8 @@ code-static-analysis:
   only:
     - main
 
-# -----------------------
 # Scan dépendances
-# -----------------------
+
 dependencies-scan:
   stage: security-pre-scans
   image: node:20
@@ -170,9 +169,9 @@ dependencies-scan:
   only:
     - main
 
-# -----------------------
-# Build & Push image Docker (BuildKit)
-# -----------------------
+
+# Build & Push image Docker
+
 build-and-push-image:
   stage: publish
   image:
@@ -203,9 +202,9 @@ build-and-push-image:
   only:
     - main
 
-# -----------------------
+
 # Scan sécurité image Docker
-# -----------------------
+
 image-static-analysis:
   stage: security-post-scans
   image: alpine:3.18

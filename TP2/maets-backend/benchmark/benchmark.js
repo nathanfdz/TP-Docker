@@ -6,7 +6,7 @@ const CONCURRENCY = 50;
 
 let completed = 0;
 let startTime = Date.now();
-git commit -m "test"
+
 async function worker() {
   while (true) {
     const id = completed++;

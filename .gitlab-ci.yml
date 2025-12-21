@@ -57,9 +57,26 @@ lint-code:
 unit-tests:
   stage: test
   image: node:20
+  services:
+    - name: postgres:15
+      alias: postgres
+    - name: mongo:6
+      alias: mongo
+  variables:
+    POSTGRES_DB: testdb
+    POSTGRES_USER: test
+    POSTGRES_PASSWORD: test
+    PG_HOST: postgres
+    PG_USER: test
+    PG_PASSWORD: test
+    PG_DB: testdb
+    PG_PORT: "5432"
+    MONGO_URI: "mongodb://mongo:27017/test"
   script:
     - npm ci --prefix TP2/maets-backend/API
     - cd TP2/maets-backend/API
+    - echo "Waiting for services to be ready..."
+    - sleep 10
     - NODE_OPTIONS=--experimental-vm-modules npx jest --coverage
   only:
     - main

@@ -17,7 +17,7 @@ lint-code:
   script:
     - cd TP2/maets-backend
     - npm install
-    - npx eslint . || exit 1
+    - npx eslint . || exit 1  # échoue si le code n'est pas linté
 
 # Lint YAML avec yaml-lint
 lint-yml:
@@ -44,7 +44,7 @@ unit-tests:
   script:
     - cd TP2/maets-backend/API
     - npm install
-    - npm test || exit 1
+    - npm test || exit 1  # échoue si les tests unitaires échouent
 
 #######################################
 # 3️⃣ Security scans

@@ -47,7 +47,7 @@ lint-code:
     - npm --version
     - npx eslint --version || true
     - npm ci --prefix TP2/maets-backend/API
-    - npx eslint TP2/maets-backend/API --ext .js
+    - npx eslint -c TP2/maets-backend/API/eslint.config.cjs TP2/maets-backend/API --ext .js
   only:
     - main
 

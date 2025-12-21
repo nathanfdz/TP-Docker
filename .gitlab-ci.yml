@@ -10,7 +10,6 @@ stages:
 lint-dockerfile:
   stage: lint
   image: hadolint/hadolint:2.10.0
-  entrypoint: [""]   # évite l'erreur "sh not found"
   script:
     - hadolint Dockerfile
   allow_failure: false
@@ -37,7 +36,7 @@ lint-code:
 
 unit-tests:
   stage: tests
-  image: node:20  # changer selon ton langage
+  image: node:20
   script:
     - npm install
     - npm test
@@ -49,7 +48,7 @@ unit-tests:
 
 code-static-analysis:
   stage: security-pre-scans
-  image: node:20  # changer selon ton langage
+  image: node:20
   script:
     - npm install -g eslint
     - eslint . --max-warnings=0
@@ -57,7 +56,7 @@ code-static-analysis:
 
 dependencies-scan:
   stage: security-pre-scans
-  image: node:20  # changer selon ton langage
+  image: node:20
   script:
     - npm install -g npm-audit-ci
     - npm-audit-ci --production --fail-level=high

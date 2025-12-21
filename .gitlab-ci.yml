@@ -1,63 +1,75 @@
 stages:
   - lint
-  - tests
+  - test
   - security-pre-scans
 
-# ===========================
-# LINT
-# ===========================
-
-lint-dockerfile:
-  stage: lint
-  image: hadolint/hadolint:2.10.0
-  script:
-    - hadolint Dockerfile
-  allow_failure: false
-
-lint-yml:
-  stage: lint
-  image: python:3.11
-  script:
-    - pip install yamllint
-    - yamllint . --strict=false
-  allow_failure: false
-
+# -----------------
+# LINT CODE
+# -----------------
 lint-code:
   stage: lint
   image: node:20
   script:
-    - npm install -g eslint
-    - eslint .
-  allow_failure: false
+    - npm install --prefix API
+    - npx eslint API --ext .js
+  only:
+    - main
 
-# ===========================
+# -----------------
+# LINT YAML
+# -----------------
+lint-yml:
+  stage: lint
+  image: python:3.12
+  script:
+    - pip install yamllint
+    - yamllint ./docker-compose.yml ./API
+  only:
+    - main
+
+# -----------------
+# LINT DOCKERFILE
+# -----------------
+lint-dockerfile:
+  stage: lint
+  image: hadolint/hadolint:2.10.0
+  script:
+    - hadolint ./API/Dockerfile
+  only:
+    - main
+
+# -----------------
 # UNIT TESTS
-# ===========================
-
+# -----------------
 unit-tests:
-  stage: tests
+  stage: test
   image: node:20
   script:
-    - npm install
-    - npm test
-  allow_failure: false
+    - npm install --prefix API
+    - npm test --prefix API
+  only:
+    - main
 
-# ===========================
-# SECURITY / SAST
-# ===========================
-
+# -----------------
+# STATIC CODE ANALYSIS (ex: SAST)
+# -----------------
 code-static-analysis:
   stage: security-pre-scans
   image: node:20
   script:
-    - npm install -g eslint
-    - eslint . --max-warnings=0
-  allow_failure: false
+    - npm install -g snyk
+    - snyk test --all-projects
+  only:
+    - main
 
+# -----------------
+# DEPENDENCIES SCAN
+# -----------------
 dependencies-scan:
   stage: security-pre-scans
   image: node:20
   script:
-    - npm install -g npm-audit-ci
-    - npm-audit-ci --production --fail-level=high
-  allow_failure: false
+    - npm install --prefix API
+    - npx npm-audit-ci --prefix API
+  only:
+    - main

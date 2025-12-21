@@ -6,7 +6,7 @@ const CONCURRENCY = 50;
 
 let completed = 0;
 let startTime = Date.now();
-
+git commit -m "test"
 async function worker() {
   while (true) {
     const id = completed++;
@@ -21,7 +21,6 @@ async function worker() {
 }
  
 async function run() {
-  const test = 42
 
   console.log(`Benchmark started`);
   console.log(`Target: ${URL}`);

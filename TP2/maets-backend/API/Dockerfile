@@ -7,7 +7,7 @@ LABEL maintainer="Nathan Fernandez <nathanfernandezpuente@gmail.com>" \
       org.opencontainers.image.vendor="Nathan Fernandez"
 
 # --- Créer un utilisateur applicatif ---
-RUN useradd -m Nathan
+RUN useradd -m meow
 
 # --- Définir le répertoire de travail ---
 WORKDIR /usr/src/app
@@ -24,7 +24,7 @@ RUN npm install --production && \
 COPY . .
 
 # --- Passer à l'utilisateur non-root ---
-USER Nathan
+USER meow
 
 # --- Exposer le port de l'application ---
 EXPOSE 5000

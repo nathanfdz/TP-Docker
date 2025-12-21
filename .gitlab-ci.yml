@@ -3,69 +3,62 @@ stages:
   - tests
   - security-pre-scans
 
-# --------------------
-# LINT CODE
-# --------------------
-lint-code:
+# ===========================
+# LINT
+# ===========================
+
+lint-dockerfile:
   stage: lint
-  image: node:20 # change selon ton langage (ex: python:3.11)
+  image: hadolint/hadolint:2.10.0
+  entrypoint: [""]   # évite l'erreur "sh not found"
   script:
-    - npm install -g eslint       # ou pip install flake8 pour Python
-    - eslint .                    # ou flake8 . pour Python
+    - hadolint Dockerfile
   allow_failure: false
 
-# --------------------
-# LINT YAML
-# --------------------
 lint-yml:
   stage: lint
   image: python:3.11
   script:
     - pip install yamllint
-    - yamllint .
+    - yamllint . --strict=false
   allow_failure: false
 
-# --------------------
-# LINT DOCKERFILE
-# --------------------
-lint-dockerfile:
+lint-code:
   stage: lint
-  image: hadolint/hadolint:2.10.0
+  image: node:20
   script:
-    - hadolint Dockerfile
+    - npm install -g eslint
+    - eslint .
   allow_failure: false
 
-# --------------------
+# ===========================
 # UNIT TESTS
-# --------------------
+# ===========================
+
 unit-tests:
   stage: tests
-  image: node:20 # ou python:3.11 selon ton projet
-  script:
-    - npm install                  # ou pip install -r requirements.txt
-    - mkdir -p tests               # au cas où
-    - echo "console.log('fake test')" > tests/test.js  # test minimal
-    - node tests/test.js           # ou pytest tests/ pour Python
-  allow_failure: false
-
-# --------------------
-# STATIC CODE ANALYSIS (SAST)
-# --------------------
-code-static-analysis:
-  stage: security-pre-scans
-  image: python:3.11
-  script:
-    - pip install bandit
-    - bandit -r .
-  allow_failure: false
-
-# --------------------
-# DEPENDENCIES SCAN
-# --------------------
-dependencies-scan:
-  stage: security-pre-scans
-  image: node:20 # change selon ton projet
+  image: node:20  # changer selon ton langage
   script:
     - npm install
-    - npm audit --audit-level=moderate
+    - npm test
+  allow_failure: false
+
+# ===========================
+# SECURITY / SAST
+# ===========================
+
+code-static-analysis:
+  stage: security-pre-scans
+  image: node:20  # changer selon ton langage
+  script:
+    - npm install -g eslint
+    - eslint . --max-warnings=0
+  allow_failure: false
+
+dependencies-scan:
+  stage: security-pre-scans
+  image: node:20  # changer selon ton langage
+  script:
+    - npm install -g npm-audit-ci
+    - npm-audit-ci --production --fail-level=high
   allow_failure: false

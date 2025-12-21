@@ -1,15 +1,60 @@
-# Image Docker utilisée pour exécuter les jobs
-image: debian:latest
+# Image globale par défaut 
+image: node:20
 
-# Liste des stages (ordre d'exécution)
+# Stages de la pipeline
 stages:
-  - meow
+  - lint
+  - tests
+  - security-pre-scans
 
-# Définition du job
-meow-job:
-  stage: meow
-  before_script:
-    - apt-get update -qq
-    - apt-get install -y cowsay
+
+# Lint
+
+
+lint-code:
+  stage: lint
+  image: node:20
   script:
-    - /usr/games/cowsay "Meoooow"
+    - npm install -g eslint
+    - eslint . || exit 1  # échoue si le code n'est pas linté
+
+lint-yml:
+  stage: lint
+  image: cytopia/yamllint:latest
+  script:
+    - yamllint . || exit 1
+
+lint-dockerfile:
+  stage: lint
+  image: hadolint/hadolint:latest
+  script:
+    - hadolint Dockerfile || exit 1
+
+
+ # Unit tests
+
+
+unit-tests:
+  stage: tests
+  image: node:20
+  script:
+    - npm install
+    - npm test || exit 1  # échoue si les tests unitaires échouent
+
+
+# Security scans
+
+
+code-static-analysis:
+  stage: security-pre-scans
+  image: node:20
+  script:
+    - npm install -g eslint-plugin-security
+    - eslint . --plugin security || exit 1
+
+dependencies-scan:
+  stage: security-pre-scans
+  image: node:20
+  script:
+    - npm install
+    - npm audit --audit-level=high || exit 1

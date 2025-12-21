@@ -75,8 +75,15 @@ unit-tests:
   script:
     - npm ci --prefix TP2/maets-backend/API
     - cd TP2/maets-backend/API
-    - echo "Waiting for services to be ready..."
-    - sleep 10
+    - echo "Installing psql client..."
+    - apt-get update -y && apt-get install -y postgresql-client
+    - echo "Waiting for postgres to accept connections..."
+    - |
+      for i in $(seq 1 30); do
+        PGPASSWORD="$PG_PASSWORD" psql -h "$PG_HOST" -U "$PG_USER" -d "$POSTGRES_DB" -c '\q' >/dev/null 2>&1 && break || sleep 1
+      done
+    - echo "Applying DB migrations..."
+    - PGPASSWORD="$PG_PASSWORD" psql -h "$PG_HOST" -U "$PG_USER" -d "$POSTGRES_DB" -f migrations/init.sql
     - NODE_OPTIONS=--experimental-vm-modules npx jest --coverage
   only:
     - main

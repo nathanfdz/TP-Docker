@@ -25,7 +25,7 @@ lint-yml:
     - pip install yamllint
   script:
     - yamllint TP2/maets-backend/docker-compose.yml
-    - yamllint TP2/maets-backend/API -d "{'ignore': 'node_modules'}"
+    - yamllint TP2/maets-backend/API -d '{"ignore": "node_modules"}'
   only:
     - main
 

@@ -10,12 +10,12 @@ lint-dockerfile:
   stage: lint
   image: hadolint/hadolint:latest
   script:
-    - hadolint maets-backend/API/Dockerfile
+    - hadolint TP2/maets-backend/API/Dockerfile
   only:
     - main
 
 # -----------------------
-# Lint YAML (docker-compose + autres YAML)
+# Lint YAML
 # -----------------------
 lint-yml:
   stage: lint
@@ -24,13 +24,13 @@ lint-yml:
     - pip install --upgrade pip
     - pip install yamllint
   script:
-    - yamllint maets-backend/docker-compose.yml
-    - yamllint maets-backend/API
+    - yamllint TP2/maets-backend/docker-compose.yml
+    - yamllint TP2/maets-backend/API
   only:
     - main
 
 # -----------------------
-# Lint Code (Node/JS)
+# Lint Code (Node / JS)
 # -----------------------
 lint-code:
   stage: lint
@@ -38,8 +38,8 @@ lint-code:
   before_script:
     - npm install -g eslint
   script:
-    - npm install --prefix maets-backend/API
-    - npx eslint maets-backend/API --ext .js
+    - npm install --prefix TP2/maets-backend/API
+    - npx eslint TP2/maets-backend/API --ext .js
   only:
     - main
 
@@ -50,13 +50,13 @@ unit-tests:
   stage: test
   image: node:20
   script:
-    - npm install --prefix maets-backend/API
-    - npm test --prefix maets-backend/API
+    - npm install --prefix TP2/maets-backend/API
+    - npm test --prefix TP2/maets-backend/API
   only:
     - main
 
 # -----------------------
-# Scan de vulnérabilité (SAST)
+# Analyse statique (SAST light)
 # -----------------------
 code-static-analysis:
   stage: security-pre-scans
@@ -64,7 +64,7 @@ code-static-analysis:
   before_script:
     - npm install -g eslint
   script:
-    - npx eslint maets-backend/API --ext .js
+    - npx eslint TP2/maets-backend/API --ext .js
   only:
     - main
 
@@ -75,7 +75,7 @@ dependencies-scan:
   stage: security-pre-scans
   image: node:20
   script:
-    - npm install --prefix maets-backend/API
-    - npx npm-audit --prefix maets-backend/API
+    - npm install --prefix TP2/maets-backend/API
+    - npm audit --prefix TP2/maets-backend/API
   only:
     - main

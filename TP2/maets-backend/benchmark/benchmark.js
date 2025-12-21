@@ -19,8 +19,10 @@ async function worker() {
     }
   }
 }
-
+ 
 async function run() {
+  const test = 42
+
   console.log(`Benchmark started`);
   console.log(`Target: ${URL}`);
   console.log(`Requests: ${REQUESTS}`);

@@ -50,7 +50,7 @@ lint-code:
     - npx eslint -c TP2/maets-backend/API/eslint.config.cjs TP2/maets-backend/API --ext .js
   only:
     - main
-
+  
 # -----------------------
 # Tests unitaires
 # -----------------------

@@ -58,8 +58,8 @@ unit-tests:
   stage: test
   image: node:20
   script:
-    - npm install --prefix TP2/maets-backend/API
-    - npm test --prefix TP2/maets-backend/API
+    - npm ci --prefix TP2/maets-backend/API
+    - NODE_OPTIONS=--experimental-vm-modules npx --prefix TP2/maets-backend/API jest --coverage
   only:
     - main
 

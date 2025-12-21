@@ -19,7 +19,7 @@ lint-code:
     - npm install
     - npx eslint . || exit 1  # échoue si le code n'est pas linté
 
-# Lint YAML avec npx yamllint
+# Lint YAML avec yaml-lint
 lint-yml:
   stage: lint
   script:

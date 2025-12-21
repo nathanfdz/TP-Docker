@@ -8,11 +8,12 @@ stages:
 # -----------------------
 lint-dockerfile:
   stage: lint
-  image: hadolint/hadolint:latest
+  image: hadolint/hadolint:2.12.0
   script:
-    - hadolint TP2/maets-backend/API/Dockerfile
+    - hadolint maets-backend/API/Dockerfile
   only:
     - main
+
 
 # -----------------------
 # Lint YAML
@@ -24,8 +25,8 @@ lint-yml:
     - pip install --upgrade pip
     - pip install yamllint
   script:
-    - yamllint TP2/maets-backend/docker-compose.yml
-    - yamllint TP2/maets-backend/API
+    - yamllint maets-backend/docker-compose.yml
+    - yamllint maets-backend/API -d "{'ignore': 'node_modules'}"
   only:
     - main
 
@@ -36,10 +37,11 @@ lint-code:
   stage: lint
   image: node:20
   script:
-    - npm install --prefix maets-backend
+    - npm install --prefix maets-backend/API
     - npx eslint maets-backend/API --ext .js
   only:
     - main
+
 
 # -----------------------
 # Tests unitaires

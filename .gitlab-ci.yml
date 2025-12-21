@@ -59,7 +59,8 @@ unit-tests:
   image: node:20
   script:
     - npm ci --prefix TP2/maets-backend/API
-    - NODE_OPTIONS=--experimental-vm-modules npx --prefix TP2/maets-backend/API jest --coverage
+    - cd TP2/maets-backend/API
+    - NODE_OPTIONS=--experimental-vm-modules npx jest --coverage
   only:
     - main
 

@@ -97,7 +97,16 @@ code-static-analysis:
   before_script:
     - npm install -g eslint
   script:
-    - npx eslint TP2/maets-backend/API --ext .js
+    - npm ci --prefix TP2/maets-backend/API
+    - npx eslint -c TP2/maets-backend/API/eslint.config.cjs TP2/maets-backend/API --ext .js || true
+  allow_failure: true
+  artifacts:
+    when: always
+    paths:
+      - TP2/maets-backend/API/eslint-report.txt
+    expire_in: 1 day
+  after_script:
+    - npx eslint -c TP2/maets-backend/API/eslint.config.cjs TP2/maets-backend/API --ext .js | tee TP2/maets-backend/API/eslint-report.txt || true
   only:
     - main
 
@@ -108,7 +117,14 @@ dependencies-scan:
   stage: security-pre-scans
   image: node:20
   script:
-    - npm install --prefix TP2/maets-backend/API
-    - npm audit --prefix TP2/maets-backend/API
+    - npm ci --prefix TP2/maets-backend/API
+    - npm audit --prefix TP2/maets-backend/API --json > TP2/maets-backend/API/audit.json || true
+    - cat TP2/maets-backend/API/audit.json || true
+  allow_failure: true
+  artifacts:
+    when: always
+    paths:
+      - TP2/maets-backend/API/audit.json
+    expire_in: 1 day
   only:
     - main

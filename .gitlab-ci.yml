@@ -35,11 +35,9 @@ lint-yml:
 lint-code:
   stage: lint
   image: node:20
-  before_script:
-    - npm install -g eslint
   script:
-    - npm install --prefix TP2/maets-backend/API
-    - npx eslint TP2/maets-backend/API --ext .js
+    - npm install --prefix maets-backend
+    - npx eslint maets-backend/API --ext .js
   only:
     - main
 

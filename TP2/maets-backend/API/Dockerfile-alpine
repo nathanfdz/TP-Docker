@@ -1,0 +1,16 @@
+# Dockerfile-alpine
+FROM node:20-alpine
+
+WORKDIR /usr/src/app
+
+# Installer bash et git si besoin (npm peut avoir besoin de git pour certains packages)
+RUN apk add --no-cache bash git
+
+COPY package*.json ./
+RUN npm install
+
+COPY . .
+
+EXPOSE 5000
+
+CMD ["npm", "run", "dev"]

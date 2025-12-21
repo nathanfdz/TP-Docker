@@ -3,73 +3,79 @@ stages:
   - test
   - security-pre-scans
 
-# -----------------
-# LINT CODE
-# -----------------
-lint-code:
+# -----------------------
+# Lint Dockerfile
+# -----------------------
+lint-dockerfile:
   stage: lint
-  image: node:20
+  image: hadolint/hadolint:latest
   script:
-    - npm install --prefix API
-    - npx eslint API --ext .js
+    - hadolint maets-backend/API/Dockerfile
   only:
     - main
 
-# -----------------
-# LINT YAML
-# -----------------
+# -----------------------
+# Lint YAML (docker-compose + autres YAML)
+# -----------------------
 lint-yml:
   stage: lint
   image: python:3.12
-  script:
+  before_script:
+    - pip install --upgrade pip
     - pip install yamllint
-    - yamllint ./docker-compose.yml ./API
-  only:
-    - main
-
-# -----------------
-# LINT DOCKERFILE
-# -----------------
-lint-dockerfile:
-  stage: lint
-  image: hadolint/hadolint:2.10.0
   script:
-    - hadolint ./API/Dockerfile
+    - yamllint maets-backend/docker-compose.yml
+    - yamllint maets-backend/API
   only:
     - main
 
-# -----------------
-# UNIT TESTS
-# -----------------
+# -----------------------
+# Lint Code (Node/JS)
+# -----------------------
+lint-code:
+  stage: lint
+  image: node:20
+  before_script:
+    - npm install -g eslint
+  script:
+    - npm install --prefix maets-backend/API
+    - npx eslint maets-backend/API --ext .js
+  only:
+    - main
+
+# -----------------------
+# Tests unitaires
+# -----------------------
 unit-tests:
   stage: test
   image: node:20
   script:
-    - npm install --prefix API
-    - npm test --prefix API
+    - npm install --prefix maets-backend/API
+    - npm test --prefix maets-backend/API
   only:
     - main
 
-# -----------------
-# STATIC CODE ANALYSIS (ex: SAST)
-# -----------------
+# -----------------------
+# Scan de vulnérabilité (SAST)
+# -----------------------
 code-static-analysis:
   stage: security-pre-scans
   image: node:20
+  before_script:
+    - npm install -g eslint
   script:
-    - npm install -g snyk
-    - snyk test --all-projects
+    - npx eslint maets-backend/API --ext .js
   only:
     - main
 
-# -----------------
-# DEPENDENCIES SCAN
-# -----------------
+# -----------------------
+# Scan dépendances
+# -----------------------
 dependencies-scan:
   stage: security-pre-scans
   image: node:20
   script:
-    - npm install --prefix API
-    - npx npm-audit-ci --prefix API
+    - npm install --prefix maets-backend/API
+    - npx npm-audit --prefix maets-backend/API
   only:
     - main

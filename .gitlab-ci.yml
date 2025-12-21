@@ -1,7 +1,7 @@
 # Image globale par défaut
 image: node:20
 
-# Stages
+# Stages de la pipeline
 stages:
   - lint
   - tests
@@ -11,27 +11,29 @@ stages:
 # 1️⃣ Lint
 #######################################
 
+# Lint du code JS/TS avec ESLint
 lint-code:
   stage: lint
   script:
     - cd TP2/maets-backend
-    - npm install -g eslint
-    - eslint . || exit 1
+    - npm install
+    - npx eslint . || exit 1  # échoue si le code n'est pas linté
 
+# Lint YAML avec npx yamllint
 lint-yml:
   stage: lint
-  image: cytopia/yamllint:latest
-  entrypoint: [""]
   script:
     - cd TP2/maets-backend
-    - yamllint .
+    - npm install -g yaml-lint
+    - yaml-lint . || exit 1
 
+# Lint Dockerfile avec hadolint via npx
 lint-dockerfile:
   stage: lint
-  image: hadolint/hadolint:latest
-  entrypoint: [""]
   script:
-    - hadolint TP2/maets-backend/Dockerfile
+    - cd TP2/maets-backend
+    - npm install -g @redhat-actions/hadolint
+    - npx hadolint Dockerfile || exit 1
 
 #######################################
 # 2️⃣ Unit tests
@@ -42,19 +44,21 @@ unit-tests:
   script:
     - cd TP2/maets-backend/API
     - npm install
-    - npm test || exit 1
+    - npm test || exit 1  # échoue si les tests unitaires échouent
 
 #######################################
 # 3️⃣ Security scans
 #######################################
 
+# Analyse statique de sécurité JS
 code-static-analysis:
   stage: security-pre-scans
   script:
     - cd TP2/maets-backend
     - npm install -g eslint-plugin-security
-    - eslint . --plugin security || exit 1
+    - npx eslint . --plugin security || exit 1
 
+# Scan des dépendances
 dependencies-scan:
   stage: security-pre-scans
   script:

@@ -1,0 +1,47 @@
+version: '3.8'
+
+services:
+  redis:
+    image: redis:7-alpine
+    container_name: socketio-redis
+    networks:
+      - socketio-network
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: socketio-redis-backend
+    ports:
+      - "${WS_PORT}:8080"
+    environment:
+      - WS_PORT=8080
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - redis
+    networks:
+      - socketio-network
+    volumes:
+      - ./backend:/app
+      - /app/node_modules
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: socketio-redis-frontend
+    ports:
+      - "${FRONTEND_PORT}:3000"
+    depends_on:
+      - backend
+    networks:
+      - socketio-network
+    volumes:
+      - ./frontend:/app
+    restart: unless-stopped
+
+networks:
+  socketio-network:
+    driver: bridge

@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WebSocket Chat - User Counter</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      width: 100%;
+      max-width: 600px;
+      padding: 30px;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .user-counter {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      border-radius: 8px;
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .user-count {
+      font-size: 36px;
+      margin: 10px 0;
+    }
+
+    .messages {
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      height: 400px;
+      overflow-y: auto;
+      padding: 15px;
+      margin-bottom: 20px;
+      background: #f9f9f9;
+    }
+
+    .message {
+      background: #e3f2fd;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 5px;
+      border-left: 4px solid #667eea;
+      word-wrap: break-word;
+    }
+
+    .message.user {
+      background: #f3e5f5;
+      border-left-color: #764ba2;
+      text-align: right;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 10px;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+
+    button {
+      padding: 12px 20px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: transform 0.2s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    button:active {
+      transform: scale(0.95);
+    }
+
+    .status {
+      text-align: center;
+      margin-top: 15px;
+      font-size: 12px;
+    }
+
+    .status.connected {
+      color: #4caf50;
+    }
+
+    .status.disconnected {
+      color: #f44336;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>💬 WebSocket Chat</h1>
+    
+    <div class="user-counter">
+      <div>Connected Users</div>
+      <div class="user-count" id="userCount">0</div>
+    </div>
+
+    <div class="messages" id="messages"></div>
+
+    <div class="input-group">
+      <input 
+        type="text" 
+        id="messageInput" 
+        placeholder="Type your message..." 
+        autocomplete="off"
+      >
+      <button id="sendBtn">Send</button>
+    </div>
+
+    <div class="status disconnected" id="status">● Disconnected</div>
+  </div>
+
+  <script>
+    // Determine WebSocket URL - use backend container hostname on Docker, localhost for local testing
+    const WS_URL = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+      ? `ws://localhost:8080`
+      : `ws://websocket-backend:8080`;
+    
+    const messagesDiv = document.getElementById('messages');
+    const userCountDiv = document.getElementById('userCount');
+    const messageInput = document.getElementById('messageInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const statusDiv = document.getElementById('status');
+
+    let ws = null;
+
+    function connectWebSocket() {
+      ws = new WebSocket(WS_URL);
+
+      ws.addEventListener('open', () => {
+        console.log('[FRONTEND] Connected to WebSocket server');
+        statusDiv.textContent = '● Connected';
+        statusDiv.classList.remove('disconnected');
+        statusDiv.classList.add('connected');
+      });
+
+      ws.addEventListener('message', (event) => {
+        const message = JSON.parse(event.data);
+        console.log('[FRONTEND] Message received:', message);
+
+        if (message.type === 'userCount') {
+          userCountDiv.textContent = message.count;
+        } else if (message.type === 'message') {
+          addMessageToChat(message.data, false);
+        }
+      });
+
+      ws.addEventListener('close', () => {
+        console.log('[FRONTEND] Disconnected from WebSocket server');
+        statusDiv.textContent = '● Disconnected';
+        statusDiv.classList.remove('connected');
+        statusDiv.classList.add('disconnected');
+        
+        // Try to reconnect after 3 seconds
+        setTimeout(connectWebSocket, 3000);
+      });
+
+      ws.addEventListener('error', (error) => {
+        console.error('[FRONTEND] WebSocket error:', error);
+      });
+    }
+
+    function addMessageToChat(text, isUser = false) {
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message ${isUser ? 'user' : ''}`;
+      messageDiv.textContent = text;
+      messagesDiv.appendChild(messageDiv);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    function sendMessage() {
+      const text = messageInput.value.trim();
+      if (text && ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(text);
+        console.log('[FRONTEND] Message sent:', text);
+        addMessageToChat(text, true);
+        messageInput.value = '';
+        messageInput.focus();
+      }
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+    messageInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        sendMessage();
+      }
+    });
+
+    // Initial connection
+    connectWebSocket();
+  </script>
+</body>
+</html>

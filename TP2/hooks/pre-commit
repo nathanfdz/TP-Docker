@@ -36,7 +36,7 @@ done
 if [ -x "TP2/maets-backend/API/node_modules/.bin/eslint" ]; then
   TP2/maets-backend/API/node_modules/.bin/eslint "${JS_FILES[@]}"
 elif command -v npx >/dev/null 2>&1; then
-  npx --prefix TP2/maets-backend/API eslint -c TP2/maets-backend/API/eslint.config.cjs --resolve-plugins-relative-to TP2/maets-backend/API "${JS_FILES[@]}"
+  npx --prefix TP2/maets-backend/API eslint "${JS_FILES[@]}"
 else
   echo "ESLint not found. Run: npm ci --prefix TP2/maets-backend/API" >&2
   exit 1

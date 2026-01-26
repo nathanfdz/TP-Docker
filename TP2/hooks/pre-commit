@@ -14,7 +14,7 @@ fi
 JS_FILES=()
 while IFS= read -r file; do
   case "$file" in
-    *.js)
+    TP2/*.js)
       if [ -f "$file" ]; then
         JS_FILES+=("$file")
       fi
